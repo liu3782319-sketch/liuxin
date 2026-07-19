@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">云手机 Agent</string>
+    <string name="accessibility_description">允许云手机控制台执行点击、滑动、返回和主页操作。</string>
+</resources>

@@ -1,0 +1,52 @@
+import java.security.MessageDigest
+
+plugins {
+    id "com.android.application"
+}
+
+def envFile = rootProject.file("../.env")
+def env = [:]
+if (envFile.exists()) {
+    envFile.eachLine { line ->
+        def trimmed = line.trim()
+        if (trimmed && !trimmed.startsWith("#") && trimmed.contains("=")) {
+            def split = trimmed.indexOf("=")
+            env[trimmed.substring(0, split)] = trimmed.substring(split + 1)
+        }
+    }
+}
+
+def apiToken = env["API_TOKEN"] ?: ""
+def digest = MessageDigest.getInstance("SHA-256")
+def mobileToken = digest.digest((apiToken + ":mobile-agent").getBytes("UTF-8")).encodeHex().toString()
+
+android {
+    namespace "com.cloudphone.agent"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.cloudphone.agent"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        buildConfigField "String", "DEFAULT_SERVER_HOST", '"100.91.125.2"'
+        buildConfigField "int", "DEFAULT_SERVER_PORT", "8090"
+        buildConfigField "String", "DEFAULT_DEVICE_ID", '"100.123.17.87"'
+        buildConfigField "String", "MOBILE_AGENT_TOKEN", '"' + mobileToken + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+}
